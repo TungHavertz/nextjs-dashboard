@@ -104,12 +104,14 @@ export default function Page() {
           return {
             id: task.id,
             name: task.name,
-            data: {
-              name: task.data?.name || undefined,
-              code: task.data?.code || undefined,
-              description: task.data?.description || undefined,
-              status: true,
-            },
+            data: task?.data
+              ? {
+                  name: task.data?.name,
+                  code: task.data?.code,
+                  description: task.data?.description,
+                  status: true,
+                }
+              : undefined,
           };
         }
         return task;
