@@ -56,9 +56,8 @@ export default function Page() {
     },
   ]);
 
-  const [editingID, setEditingIndex] = useState<string | null>(null);
+  const [editingID, setEditingID] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>("");
-  const [editStatus, setEditStatus] = useState<boolean>(false);
   const [inputAddValue, setInputAddValue] = useState<string>("");
 
   {
@@ -71,7 +70,7 @@ export default function Page() {
     };
 
     const handleEdit = ({ id, task }: { id: string; task: string }) => {
-      setEditingIndex(id);
+      setEditingID(id);
       setEditValue(task);
       console.log("🚀 ~ handleEdit ~ task:", task);
     };
@@ -84,7 +83,7 @@ export default function Page() {
         );
         setTasks(newTask);
       }
-      setEditingIndex(null);
+      setEditingID(null);
       setEditValue("");
     };
 
@@ -120,10 +119,22 @@ export default function Page() {
       return setTasks(newTask);
     };
 
+    const handleDuplicate = (id: string) => {
+      const taskToDuplicate = tasks.find((task) => task.id === id);
+      if (taskToDuplicate) {
+        const duplicatedTask = {
+          ...taskToDuplicate,
+          id: createID(), // Tạo ID mới cho task nhân bản
+        };
+        setTasks([...tasks, duplicatedTask]);
+        setEditingID(duplicatedTask.id); // Chuyển sang chế độ chỉnh sửa cho task nhân bản
+      }
+    };
+
     return (
       <div className="flex flex-row gap-4">
         <div>
-          <h1>To do list </h1>
+          <h1>To do list</h1>
           <></>
           <div className="flex">
             <input
@@ -162,6 +173,7 @@ export default function Page() {
                   ) : (
                     <>
                       <div className="mr-2">{task.name}</div>
+                      <div className="mr-2">{task.data?.name}</div>
                       <button
                         className="bg-yellow-500 text-white px-4 py-2 rounded ml-1"
                         onClick={() =>
@@ -186,8 +198,8 @@ export default function Page() {
                     Complete
                   </button>
                   <button
-                    className="bg-green-500 text-white px-4 py-2 rounded ml-1"
-                    // onClick={() => handleDuplicate(task.id)}
+                    className="bg-purple-500 text-white px-4 py-2 rounded ml-1"
+                    onClick={() => handleDuplicate(task.id)}
                   >
                     Duplicate
                   </button>

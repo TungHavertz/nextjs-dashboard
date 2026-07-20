@@ -21,6 +21,7 @@ export function CardSkeleton() {
 export function CardsSkeleton() {
   return (
     <>
+    <p>Cards loading...</p>
       <CardSkeleton />
       <CardSkeleton />
       <CardSkeleton />
@@ -32,6 +33,7 @@ export function CardsSkeleton() {
 export function RevenueChartSkeleton() {
   return (
     <div className={`${shimmer} relative w-full overflow-hidden md:col-span-4`}>
+      <p>Charts loading...</p>
       <div className="mb-4 h-8 w-36 rounded-md bg-gray-100" />
       <div className="rounded-xl bg-gray-100 p-4">
         <div className="sm:grid-cols-13 mt-0 grid h-[410px] grid-cols-12 items-end gap-2 rounded-md bg-white p-4 md:gap-4" />
@@ -65,6 +67,7 @@ export function LatestInvoicesSkeleton() {
       className={`${shimmer} relative flex w-full flex-col overflow-hidden md:col-span-4`}
     >
       <div className="mb-4 h-8 w-36 rounded-md bg-gray-100" />
+      <p>Invoices loading...</p>
       <div className="flex grow flex-col justify-between rounded-xl bg-gray-100 p-4">
         <div className="bg-white px-6">
           <InvoiceSkeleton />
