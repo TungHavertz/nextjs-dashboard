@@ -1,19 +1,11 @@
 "use client";
+import { Button } from "@/app/ui/customers/button";
+import Task, { TaskItem } from "@/app/ui/customers/task";
 import React from "react";
 import { useState, useRef } from "react";
+
 export default function Page() {
-  const [tasks, setTasks] = useState<
-    {
-      id: string;
-      name: string;
-      data?: {
-        status: boolean;
-        code: string;
-        description: string;
-        name: string;
-      };
-    }[]
-  >([
+  const [tasks, setTasks] = useState<TaskItem[]>([
     {
       id: "1fdsf",
       name: "Task 1",
@@ -55,10 +47,11 @@ export default function Page() {
       },
     },
   ]);
+  console.log("🚀 ~ Page ~ tasks:", tasks);
 
-  const [editingID, setEditingID] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState<string>("");
+  const [editValue, setEditValue] = useState("");
   const [inputAddValue, setInputAddValue] = useState<string>("");
+  const [listEdittingID, setListEdittingID] = useState<string[]>([]);
 
   {
     const createID = () => {
@@ -66,30 +59,19 @@ export default function Page() {
     };
 
     const handleSave = () => {
-      setTasks([...tasks, { id: createID(), name: inputAddValue }]);
-    };
-
-    const handleEdit = ({ id, task }: { id: string; task: string }) => {
-      setEditingID(id);
-      setEditValue(task);
-      console.log("🚀 ~ handleEdit ~ task:", task);
-    };
-
-    const handleSaveEdit = (id: string) => {
-      if (id === editingID) {
-        console.log("🚀 ~ handleSaveEdit ~ editValue:", editValue);
-        const newTask = tasks.map((task) =>
-          task.id === id ? { ...task, name: editValue } : task,
-        );
-        setTasks(newTask);
-      }
-      setEditingID(null);
-      setEditValue("");
-    };
-
-    const handleDelete = (id: string) => {
-      const newTask = tasks.filter((task) => task.id !== id);
-      setTasks(newTask);
+      setTasks([
+        ...tasks,
+        {
+          id: createID(),
+          name: inputAddValue,
+          data: {
+            name: inputAddValue,
+            code: "",
+            description: "",
+            status: false,
+          },
+        },
+      ]);
     };
 
     const handleChangeValue = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,100 +106,71 @@ export default function Page() {
       if (taskToDuplicate) {
         const duplicatedTask = {
           ...taskToDuplicate,
-          id: createID(), // Tạo ID mới cho task nhân bản
+          id: createID(),
         };
         setTasks([...tasks, duplicatedTask]);
-        setEditingID(duplicatedTask.id); // Chuyển sang chế độ chỉnh sửa cho task nhân bản
+        setEditValue(duplicatedTask.name);
       }
     };
 
     return (
-      <div className="flex flex-row gap-4">
-        <div>
-          <h1>To do list</h1>
-          <></>
-          <div className="flex">
-            <input
-              value={inputAddValue}
-              onChange={handleChangeValue}
-              placeholder="Enter a new task..."
-            />
-            <button
-              type="button"
-              className="bg-blue-500 text-white px-4 py-2 rounded ml-1"
-              onClick={handleSave}
-            >
-              Save
-            </button>
-          </div>
-          {tasks
-            .filter((task) => task.data?.status === false)
-            .map((task) => {
-              return (
-                <div key={task.id} className="flex items-center mb-2">
-                  {editingID === task.id ? (
-                    <div className="flex">
-                      <input
-                        value={editValue} // Liên kết với state
-                        onChange={(e) => setEditValue(e.target.value)} // Cập nhật state khi gõ
-                        className="border border-gray-300 rounded px-2 py-1"
-                        placeholder="Edit task..."
-                      />
-                      <button
-                        className="bg-green-500 text-white px-4 py-2 rounded ml-1"
-                        onClick={() => handleSaveEdit(task.id)}
-                      >
-                        Save
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="mr-2">{task.name}</div>
-                      <div className="mr-2">{task.data?.name}</div>
-                      <button
-                        className="bg-yellow-500 text-white px-4 py-2 rounded ml-1"
-                        onClick={() =>
-                          handleEdit({ id: task.id, task: task.name })
-                        } // Truyền thêm task hiện tại vào
-                      >
-                        Edit
-                      </button>
-                    </>
-                  )}
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <h1 className="text-3xl font-bold text-center mb-6">To do list</h1>
 
-                  <button
-                    className="bg-red-500 text-white px-4 py-2 rounded ml-1"
-                    onClick={() => handleDelete(task.id)}
-                  >
-                    Delete
-                  </button>
-                  <button
-                    className="bg-green-500 text-white px-4 py-2 rounded ml-1"
-                    onClick={() => handleComplete(task.id)}
-                  >
-                    Complete
-                  </button>
-                  <button
-                    className="bg-purple-500 text-white px-4 py-2 rounded ml-1"
-                    onClick={() => handleDuplicate(task.id)}
-                  >
-                    Duplicate
-                  </button>
-                </div>
-              );
-            })}
+        <div className="flex justify-center mb-10">
+          <input
+            value={inputAddValue}
+            onChange={handleChangeValue}
+            placeholder="Enter a new task..."
+            className="border border-gray-400 rounded-md px-4 py-2 w-64 md:w-80 focus:outline-none focus:border-blue-500"
+          />
+          <Button
+            type="button"
+            className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md ml-2 transition-colors"
+            onClick={handleSave}
+          >
+            Add
+          </Button>
         </div>
-        <div>
-          <h1>List complete</h1>
-          {tasks
-            .filter((task) => task.data?.status === true)
-            .map((task) => {
-              return (
-                <div key={task.id} className="flex items-center mb-2">
-                  <div className="mr-2">{task.name}</div>
-                </div>
-              );
-            })}
+
+        <div className="flex flex-col md:flex-row gap-10 items-start justify-center">
+          <div className="w-full md:w-auto min-w-[50%]">
+            {tasks
+              .filter((task) => task.data?.status === false)
+              .map((task) => {
+                return (
+                  <div key={task.id} className="flex items-center mb-3">
+                    <Task
+                      tasks={tasks}
+                      setTasks={setTasks}
+                      task={task}
+                      handleComplete={handleComplete}
+                      handleDuplicate={handleDuplicate}
+                    />
+                  </div>
+                );
+              })}
+          </div>
+
+          <div className="w-full md:w-1/3">
+            <h2 className="text-xl font-bold mb-4 text-gray-700 border-b pb-2">
+              List complete
+            </h2>
+            {tasks
+              .filter((task) => task.data?.status === true)
+              .map((task) => {
+                return (
+                  <div
+                    key={task.id}
+                    className="flex items-center mb-2 p-3 bg-gray-50 rounded-md border border-gray-100"
+                  >
+                    <div className="mr-2 text-gray-600 line-through">
+                      {task.data?.name}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
         </div>
       </div>
     );
